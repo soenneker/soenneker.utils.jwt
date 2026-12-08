@@ -42,7 +42,7 @@
         <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
         <None Include="..\..\icon.png" Pack="true" PackagePath="\" />
 <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
-        <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.921" />
+        <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.922" />
         <PackageReference Include="Soenneker.Extensions.String" Version="11.0.837" />
         <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.146" />
     </ItemGroup>
