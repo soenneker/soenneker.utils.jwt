@@ -44,6 +44,6 @@
 <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
         <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.922" />
         <PackageReference Include="Soenneker.Extensions.String" Version="11.0.840" />
-        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.146" />
+        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.147" />
     </ItemGroup>
 </Project>
