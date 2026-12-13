@@ -63,7 +63,7 @@ public sealed class JwtUtil : IJwtUtil
         TokenValidationParameters tvpValidateLifetime = BuildVerifyTvp(validateLifetime: true, symmetricKey);
         TokenValidationParameters tvpNoValidateLifetime = BuildVerifyTvp(validateLifetime: false, symmetricKey);
 
-        return new DefaultSigningFeature(signingCredentials, symmetricKey, ttlMinutes, tvpValidateLifetime, tvpNoValidateLifetime);
+        return new DefaultSigningFeature(signingCredentials, ttlMinutes, tvpValidateLifetime, tvpNoValidateLifetime);
     }
 
     private AzureValidationFeature CreateAzureValidationFeature()
@@ -218,35 +218,32 @@ public sealed class JwtUtil : IJwtUtil
         DateTimeOffset now = DateTimeOffset.UtcNow;
         DateTimeOffset expires = now.Add(effectiveLifetime);
 
-        var claims = new List<Claim>(3 + (extraClaims?.Count ?? 0))
-        {
-            new(JwtRegisteredClaimNames.Sub, subject),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid()
-                                                 .ToString("N")),
-            new(JwtRegisteredClaimNames.Iat, now.ToUnixTimeSeconds()
-                                                .ToString(), ClaimValueTypes.Integer64)
-        };
+        ArgumentNullException.ThrowIfNull(subject);
+
+        var token = new JwtSecurityToken(notBefore: now.AddSeconds(-5).UtcDateTime, expires: expires.UtcDateTime, signingCredentials: credentials);
+        JwtPayload payload = token.Payload;
+        payload.EnsureCapacity(5 + (extraClaims?.Count ?? 0));
+        payload.Add(JwtRegisteredClaimNames.Sub, subject);
+        payload.Add(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N"));
+        payload.Add(JwtRegisteredClaimNames.Iat, now.ToUnixTimeSeconds());
 
         if (extraClaims != null)
         {
             if (extraClaims is Dictionary<string, object> dict)
             {
                 foreach (KeyValuePair<string, object> kvp in dict)
-                    AddExtraClaimIfValid(claims, kvp.Key, kvp.Value);
+                    AddExtraClaimIfValid(payload, kvp.Key, kvp.Value);
             }
             else
             {
                 foreach (KeyValuePair<string, object> kvp in extraClaims)
-                    AddExtraClaimIfValid(claims, kvp.Key, kvp.Value);
+                    AddExtraClaimIfValid(payload, kvp.Key, kvp.Value);
             }
         }
 
-        var token = new JwtSecurityToken(claims: claims, notBefore: now.AddSeconds(-5)
-                                                                       .UtcDateTime, expires: expires.UtcDateTime, signingCredentials: credentials);
-
         return _handler.WriteToken(token);
 
-        static void AddExtraClaimIfValid(List<Claim> claims, string k, object? v)
+        static void AddExtraClaimIfValid(JwtPayload payload, string k, object? v)
         {
             if (v is null)
                 return;
@@ -254,7 +251,11 @@ public sealed class JwtUtil : IJwtUtil
             if (k is JwtRegisteredClaimNames.Sub or JwtRegisteredClaimNames.Iat or JwtRegisteredClaimNames.Jti or JwtRegisteredClaimNames.Exp or "nbf")
                 return;
 
-            claims.Add(new Claim(k, v.ToString()!));
+            string? value = v.ToString();
+            ArgumentNullException.ThrowIfNull(value);
+
+            if (!payload.TryAdd(k, value))
+                payload.AddClaim(new Claim(k, value));
         }
     }
 
