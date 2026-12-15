@@ -41,6 +41,7 @@
         <None Include="..\..\README.md" Pack="true" PackagePath="\" />
         <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
         <None Include="..\..\icon.png" Pack="true" PackagePath="\" />
+<PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
 <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
         <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.924" />
         <PackageReference Include="Soenneker.Extensions.String" Version="11.0.856" />
